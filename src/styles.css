@@ -397,3 +397,64 @@
   .scene-ring, .scene-particle, .scene-anim { animation: none !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ===== 3D panel system ===== */
+@utility panel-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--primary) 9%, transparent), transparent 38%),
+    linear-gradient(160deg, color-mix(in oklab, var(--card) 92%, transparent), color-mix(in oklab, var(--background) 88%, transparent));
+  border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--primary) 45%, transparent),
+    inset 0 -1px 0 color-mix(in oklab, var(--background) 80%, transparent),
+    0 2px 4px color-mix(in oklab, black 40%, transparent),
+    0 14px 28px -10px color-mix(in oklab, black 70%, transparent),
+    0 34px 60px -24px color-mix(in oklab, var(--primary) 28%, transparent);
+  &:hover {
+    border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--primary) 70%, transparent),
+      0 4px 8px color-mix(in oklab, black 45%, transparent),
+      0 24px 40px -12px color-mix(in oklab, black 75%, transparent),
+      0 40px 80px -20px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+}
+@utility icon-3d {
+  background: linear-gradient(145deg, color-mix(in oklab, var(--primary) 100%, white 25%), var(--primary) 45%, color-mix(in oklab, var(--primary) 70%, black));
+  box-shadow:
+    inset 0 1px 1px color-mix(in oklab, white 55%, transparent),
+    inset 0 -3px 6px color-mix(in oklab, black 35%, transparent),
+    0 8px 18px -6px color-mix(in oklab, var(--primary) 70%, transparent);
+  color: var(--primary-foreground);
+}
+@utility text-3d {
+  filter: drop-shadow(0 2px 0 color-mix(in oklab, var(--primary) 35%, black)) drop-shadow(0 10px 18px color-mix(in oklab, black 85%, transparent));
+}
+@keyframes panel-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@utility hero-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+@utility hero-panel {
+  position: absolute;
+  border-radius: 1.25rem;
+  backdrop-filter: blur(14px);
+  background: linear-gradient(160deg, color-mix(in oklab, var(--card) 80%, transparent), color-mix(in oklab, var(--background) 70%, transparent));
+  border: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--primary) 60%, transparent),
+    0 30px 60px -20px color-mix(in oklab, black 85%, transparent),
+    0 0 40px -10px color-mix(in oklab, var(--primary) 40%, transparent);
+  animation: panel-float 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-panel { animation: none !important; }
+  .panel-3d { transform: none !important; }
+}
