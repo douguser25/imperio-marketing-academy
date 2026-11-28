@@ -81,11 +81,11 @@ export const HeroScene = memo(function HeroScene() {
         {[
           { Icon: Play, cls: "left-[4%] top-[18%]", rot: "-10deg", d: "0s" },
           { Icon: TrendingUp, cls: "right-[2%] top-[8%]", rot: "8deg", d: "-2s" },
-          { Icon: BookOpen, cls: "left-[10%] bottom-[16%]", rot: "-6deg", d: "-4s" },
+          { Icon: BookOpen, cls: "right-[6%] bottom-[14%]", rot: "-6deg", d: "-4s" },
         ].map(({ Icon, cls, rot, d }) => (
           <div
             key={cls}
-            className={`scene-anim absolute ${cls} grid h-14 w-14 place-items-center rounded-2xl border border-primary/40 bg-background/70 shadow-gold backdrop-blur-md md:h-16 md:w-16`}
+            className={`scene-anim absolute ${cls} hidden md:grid h-14 w-14 place-items-center rounded-2xl border border-primary/40 bg-background/70 shadow-gold backdrop-blur-md md:h-16 md:w-16`}
             style={{ animation: `orbit-item 6s ease-in-out ${d} infinite`, ["--rot" as string]: rot }}
           >
             <Icon className="h-6 w-6 text-primary" strokeWidth={1.6} />
