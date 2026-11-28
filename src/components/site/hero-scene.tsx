@@ -82,7 +82,7 @@ export const HeroScene = memo(function HeroScene() {
           </div>
 
           {/* Progress panel — back */}
-          <div className="hero-panel right-[6%] top-[66%] w-52 p-4" style={{ transform: "translateZ(40px)", animationDelay: "-3s" }}>
+          <div className="hero-panel right-[2%] top-[40%] w-52 p-4" style={{ transform: "translateZ(40px)", animationDelay: "-3s" }}>
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold">Seu progresso</p>
               <TrendingUp className="h-4 w-4 text-primary" />
