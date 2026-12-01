@@ -83,14 +83,24 @@ export interface AiAssistantResponse {
   creditsRemaining?: number;
 }
 
-/** Server-only provider integration point. Never put provider secrets in this module. */
+/** Calls the authenticated Supabase Edge Function; provider and service secrets stay server-side. */
 export async function requestAiAssistant(request: AiAssistantRequest): Promise<AiAssistantResponse> {
-  if (import.meta.env["VITE_AI_ASSISTANT_ENABLED"] !== "true") {
-    throw new Error("O assistente de IA ainda não foi ativado.");
-  }
+  const message = request.message.trim();
+  if (!message || message.length > 4000) throw new Error("Digite uma mensagem válida (até 4.000 caracteres).");
+
   const { supabase } = await import("@/integrations/supabase/client");
-  const { data, error } = await supabase.functions.invoke("ai-assistant", { body: request });
-  if (error) throw new Error("Não foi possível conectar ao assistente. Tente novamente mais tarde.");
-  if (!data || typeof data.reply !== "string") throw new Error("A resposta recebida do assistente está em formato inválido.");
-  return { reply: data.reply, creditsRemaining: typeof data.creditsRemaining === "number" ? data.creditsRemaining : undefined };
+  const { data, error } = await supabase.functions.invoke("ai-assistant", {
+    body: { ...request, message, history: request.history.slice(-12) },
+  });
+  if (error) {
+    console.error("[IMPERIA AI] Edge Function request failed:", error.message);
+    throw new Error("Não foi possível conectar à IMPERIA AI. Confira a conexão e tente novamente.");
+  }
+  if (!data || typeof data.reply !== "string" || !data.reply.trim()) {
+    throw new Error("A resposta da IMPERIA AI veio vazia ou em formato inválido.");
+  }
+  return {
+    reply: data.reply,
+    creditsRemaining: Number.isSafeInteger(data.creditsRemaining) && data.creditsRemaining >= 0 ? data.creditsRemaining : undefined,
+  };
 }

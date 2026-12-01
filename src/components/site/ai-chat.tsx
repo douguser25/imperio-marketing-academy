@@ -1,25 +1,35 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, History, Minimize2, Plus, Send, Sparkles, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Bot, History, LoaderCircle, Minimize2, Plus, Send, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import {
   createAiConversation,
+  type AiChatMessage,
   type AiConversation,
   loadAiConversations,
+  requestAiAssistant,
   saveAiConversations,
 } from "@/lib/ai-chat-history";
 
-const assistantIntro =
-  "Estou sendo preparado para ajudar com marketing, negócios, aulas e o uso da plataforma. A integração ainda não foi ativada.";
+const assistantIntro = "Olá! Sou a IMPERIA AI. Como posso ajudar com marketing, negócios ou seus estudos hoje?";
+
+function newMessage(role: AiChatMessage["role"], content: string): AiChatMessage {
+  return { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, role, content, createdAt: new Date().toISOString() };
+}
 
 export function AiChat() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [credits, setCredits] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -36,26 +46,70 @@ export function AiChat() {
   const activeConversation = conversations.find((item) => item.id === activeId) ?? null;
 
   useEffect(() => {
-    if (open && !minimized) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [activeConversation?.messages.length, open, minimized]);
+    if (open && !minimized) endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [activeConversation?.messages.length, open, minimized, sending]);
 
   function startConversation() {
     const conversation = createAiConversation(assistantIntro);
-    setConversations((current) => [conversation, ...current]);
+    setConversations((current) => [conversation, ...current].slice(0, 30));
     setActiveId(conversation.id);
     setDraft("");
     setShowHistory(false);
     setMinimized(false);
   }
 
-  function selectConversation(conversation: AiConversation) {
-    setActiveId(conversation.id);
-    setShowHistory(false);
+  function updateActiveConversation(message: AiChatMessage, titleFrom?: string) {
+    if (!activeId) return;
+    setConversations((current) => current.map((conversation) => {
+      if (conversation.id !== activeId) return conversation;
+      const title = titleFrom && conversation.messages.length <= 1
+        ? titleFrom.slice(0, 54)
+        : conversation.title;
+      return { ...conversation, title, updatedAt: message.createdAt, messages: [...conversation.messages, message].slice(-100) };
+    }));
   }
 
-  function submitQuestion(event: FormEvent<HTMLFormElement>) {
+  async function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Intentionally disabled until the Supabase Edge Function is deployed and verified.
+    const message = draft.trim();
+    if (!user || !activeConversation || !message || sending) return;
+
+    const conversationId = activeConversation.id;
+    const sentAt = newMessage("user", message);
+    const priorMessages = activeConversation.messages
+      .filter((item) => item.content.trim())
+      .slice(-12)
+      .map(({ role, content }) => ({ role, content }));
+    setDraft("");
+    setSending(true);
+    setConversations((current) => current.map((conversation) => conversation.id === conversationId
+      ? { ...conversation, title: conversation.messages.length <= 1 ? message.slice(0, 54) : conversation.title, updatedAt: sentAt.createdAt, messages: [...conversation.messages, sentAt].slice(-100) }
+      : conversation));
+
+    try {
+      const result = await requestAiAssistant({
+        message,
+        history: [...priorMessages, { role: "user", content: message }],
+        locale: typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "pt-BR",
+        context: typeof window !== "undefined" ? { pathname: window.location.pathname, title: document.title } : undefined,
+      });
+      const answer = newMessage("assistant", result.reply);
+      setConversations((current) => current.map((conversation) => conversation.id === conversationId
+        ? { ...conversation, updatedAt: answer.createdAt, messages: [...conversation.messages, answer].slice(-100) }
+        : conversation));
+      if (typeof result.creditsRemaining === "number") setCredits(result.creditsRemaining);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "Tente novamente em instantes.";
+      updateConversationById(conversationId, newMessage("assistant", `Não consegui concluir sua solicitação. ${detail}`));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function updateConversationById(id: string, message: AiChatMessage) {
+    setConversations((current) => current.map((conversation) => conversation.id === id
+      ? { ...conversation, updatedAt: message.createdAt, messages: [...conversation.messages, message].slice(-100) }
+      : conversation));
   }
 
   return (
@@ -68,21 +122,21 @@ export function AiChat() {
             minimized ? "h-[4.25rem]" : "h-[min(36rem,calc(100dvh-7rem))]",
           )}
         >
-          <header className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-4 py-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <header className="flex shrink-0 items-center gap-2 border-b border-border bg-surface px-3 py-3 sm:gap-3 sm:px-4">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary sm:h-10 sm:w-10">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">Assistente Império</p>
-              <p className="text-xs text-muted-foreground">IA preparada · ainda desativada</p>
+              <p className="text-xs text-muted-foreground">{user ? "IMPERIA AI" : "Entre para conversar"}</p>
             </div>
-            <Button variant="ghost" size="icon" aria-label="Nova conversa" title="Nova conversa" onClick={startConversation} className="h-8 w-8">
+            <Button variant="ghost" size="icon" aria-label="Nova conversa" title="Nova conversa" onClick={startConversation} className="h-8 w-8 shrink-0">
               <Plus className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label={minimized ? "Expandir chat" : "Minimizar chat"} title={minimized ? "Expandir" : "Minimizar"} onClick={() => setMinimized((value) => !value)} className="h-8 w-8">
+            <Button variant="ghost" size="icon" aria-label={minimized ? "Expandir chat" : "Minimizar chat"} title={minimized ? "Expandir" : "Minimizar"} onClick={() => setMinimized((value) => !value)} className="h-8 w-8 shrink-0">
               <Minimize2 className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Fechar chat" title="Fechar chat" onClick={() => setOpen(false)} className="h-8 w-8">
+            <Button variant="ghost" size="icon" aria-label="Fechar chat" title="Fechar chat" onClick={() => setOpen(false)} className="h-8 w-8 shrink-0">
               <X className="h-4 w-4" />
             </Button>
           </header>
@@ -93,7 +147,9 @@ export function AiChat() {
                 <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" aria-expanded={showHistory} onClick={() => setShowHistory((value) => !value)}>
                   <History className="h-4 w-4" /> Histórico
                 </Button>
-                <span className="text-xs text-muted-foreground" aria-label="Créditos disponíveis">Créditos: —</span>
+                <span className="text-xs text-muted-foreground" aria-label="Créditos disponíveis">
+                  Créditos: {credits === null ? "—" : credits}
+                </span>
               </div>
 
               {showHistory ? (
@@ -103,7 +159,7 @@ export function AiChat() {
                     <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={startConversation}><Plus className="h-3.5 w-3.5" /> Nova</Button>
                   </div>
                   {conversations.map((conversation) => (
-                    <button key={conversation.id} type="button" onClick={() => selectConversation(conversation)} className={cn("mb-1 w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-accent", activeId === conversation.id && "bg-accent text-accent-foreground")}>
+                    <button key={conversation.id} type="button" onClick={() => { setActiveId(conversation.id); setShowHistory(false); }} className={cn("mb-1 w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-accent", conversation.id === activeId && "bg-accent")}>
                       <span className="block truncate font-medium">{conversation.title}</span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">{conversation.messages.length} mensagens</span>
                     </button>
@@ -116,18 +172,27 @@ export function AiChat() {
                     {activeConversation?.messages.map((message) => (
                       <div key={message.id} className={cn("flex gap-2.5", message.role === "user" && "flex-row-reverse")}>
                         {message.role === "assistant" && <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary"><Bot className="h-4 w-4" aria-hidden="true" /></span>}
-                        <p className={cn("max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed", message.role === "user" ? "rounded-tr-sm bg-primary text-primary-foreground" : "rounded-tl-sm bg-surface text-foreground")}>{message.content}</p>
+                        <p className={cn("max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed", message.role === "user" ? "rounded-tr-sm bg-primary text-primary-foreground" : "rounded-tl-sm bg-surface text-foreground")}>{message.content}</p>
                       </div>
                     ))}
+                    {sending && <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status"><LoaderCircle className="h-4 w-4 animate-spin" /> A IMPERIA AI está respondendo…</div>}
                     <div ref={endRef} />
                   </div>
                   <div className="shrink-0 border-t border-border p-3">
-                    <div className="mb-3 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">O chat está em modo de preparação. As respostas serão habilitadas após a publicação e validação segura da Edge Function.</div>
-                    <form onSubmit={submitQuestion} className="flex items-end gap-2">
-                      <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="A caixa de perguntas será habilitada em breve" aria-label="Digite sua pergunta" rows={1} disabled className="min-h-11 max-h-28 resize-none text-sm disabled:cursor-not-allowed disabled:opacity-70" />
-                      <Button type="submit" size="icon" aria-label="Enviar pergunta" disabled className="h-11 w-11 shrink-0"><Send className="h-4 w-4" /></Button>
-                    </form>
-                    <p className="mt-2 text-center text-[10px] text-muted-foreground">Histórico salvo apenas neste navegador · créditos serão validados no servidor</p>
+                    {!user ? (
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-center text-sm">
+                        <p className="text-muted-foreground">Entre na sua conta para conversar com a IA.</p>
+                        <Button asChild variant="imperial" size="sm" className="mt-2"><Link to="/auth" search={{ redirect: undefined }}>Entrar</Link></Button>
+                      </div>
+                    ) : (
+                      <form onSubmit={submitQuestion} className="flex items-end gap-2">
+                        <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Escreva sua pergunta…" aria-label="Digite sua pergunta" rows={2} maxLength={4000} disabled={sending} className="max-h-28 min-h-11 resize-none" />
+                        <Button type="submit" size="icon" variant="hero" aria-label="Enviar pergunta" disabled={sending || !draft.trim()} className="h-11 w-11 shrink-0">
+                          {sending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                        </Button>
+                      </form>
+                    )}
+                    <p className="mt-2 text-center text-[10px] text-muted-foreground">Histórico local neste dispositivo · créditos validados pelo servidor</p>
                   </div>
                 </>
               )}

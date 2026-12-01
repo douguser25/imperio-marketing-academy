@@ -28,7 +28,7 @@ export const listVideoLibrary = createServerFn({ method: "GET" })
     let query = client.from("video_lessons").select("*", { count: "exact" }).eq("published", true).eq("authorized", true)
       .order("position").order("created_at", { ascending: false }).range(data.page * 12, data.page * 12 + 11);
     if (data.category) query = query.eq("category_id", data.category);
-    if (data.search) query = query.ilike("title", `%${data.search}%`);
+    if (data.search) query = query.or(`title.ilike.%${data.search}%,description.ilike.%${data.search}%`);
     const [lessons, categories] = await Promise.all([query, client.from("video_categories").select("*").order("position").order("title").limit(500)]);
     if (lessons.error || categories.error) throw new Error("Não foi possível carregar as videoaulas.");
     return { lessons: lessons.data, categories: categories.data, count: lessons.count ?? 0 };
