@@ -54,7 +54,7 @@ export function useSaveDraft() {
           kind: r.kind,
           slug: r.slug,
           position: r.position,
-          data: r.data as Json,
+          data: (r.data ?? {}) as NonNullable<Json>,
           updated_at: new Date().toISOString(),
           updated_by: user?.id ?? null,
         })),
