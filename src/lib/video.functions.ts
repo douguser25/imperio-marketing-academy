@@ -1,0 +1,44 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+function publicClient() {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("Não foi possível carregar as videoaulas.");
+  return createClient<Database>(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => {
+      const headers = new Headers(init?.headers);
+      if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+      headers.set("apikey", key);
+      return fetch(input, { ...init, headers });
+    } },
+  });
+}
+
+export const listVideoLibrary = createServerFn({ method: "GET" })
+  .inputValidator((input: { page: number; category: string; search: string }) => ({
+    page: Math.max(0, Math.floor(input.page) || 0),
+    category: /^[\da-f-]{36}$/i.test(input.category) ? input.category : "",
+    search: input.search.replace(/[%_,()]/g, "").slice(0, 180),
+  }))
+  .handler(async ({ data }) => {
+    const client = publicClient();
+    let query = client.from("video_lessons").select("*", { count: "exact" }).eq("published", true).eq("authorized", true)
+      .order("position").order("created_at", { ascending: false }).range(data.page * 12, data.page * 12 + 11);
+    if (data.category) query = query.eq("category_id", data.category);
+    if (data.search) query = query.ilike("title", `%${data.search}%`);
+    const [lessons, categories] = await Promise.all([query, client.from("video_categories").select("*").order("position").order("title").limit(500)]);
+    if (lessons.error || categories.error) throw new Error("Não foi possível carregar as videoaulas.");
+    return { lessons: lessons.data, categories: categories.data, count: lessons.count ?? 0 };
+  });
+
+export const getVideoLesson = createServerFn({ method: "GET" })
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data }) => {
+    if (!/^[\da-f-]{36}$/i.test(data.id)) return null;
+    const { data: lesson, error } = await publicClient().from("video_lessons").select("*").eq("id", data.id).eq("published", true).eq("authorized", true).maybeSingle();
+    if (error) throw new Error("Não foi possível abrir a videoaula.");
+    return lesson;
+  });

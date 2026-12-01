@@ -21,6 +21,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -40,15 +41,16 @@ export type Database = {
           action: string
           actor_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: number
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: number
           target_user_id?: string | null
         }
@@ -56,7 +58,7 @@ export type Database = {
           action?: string
           actor_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: number
           target_user_id?: string | null
         }
@@ -64,15 +66,16 @@ export type Database = {
       }
       content_drafts: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           kind: string
           position: number
           slug: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           kind: string
           position?: number
           slug: string
@@ -80,7 +83,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           kind?: string
           position?: number
           slug?: string
@@ -91,21 +94,22 @@ export type Database = {
       }
       content_published: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           kind: string
           position: number
           published_at: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           kind: string
           position?: number
           published_at?: string
           slug: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           kind?: string
           position?: number
           published_at?: string
@@ -120,6 +124,7 @@ export type Database = {
           module_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           lesson_id: string
@@ -139,6 +144,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -153,6 +159,7 @@ export type Database = {
         Row: {
           email: string
         }
+        ComputedFields: never
         Insert: {
           email: string
         }
@@ -173,6 +180,7 @@ export type Database = {
           theme: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accent_color?: string
           avatar_path?: string | null
@@ -206,6 +214,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           best_score?: number
@@ -230,6 +239,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -241,6 +251,76 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      video_categories: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      video_lessons: {
+        Row: {
+          authorized: boolean
+          category_id: string
+          cover_url: string
+          created_at: string
+          description: string
+          id: string
+          position: number
+          published: boolean
+          title: string
+          video_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorized?: boolean
+          category_id: string
+          cover_url?: string
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title: string
+          video_url: string
+        }
+        Update: {
+          authorized?: boolean
+          category_id?: string
+          cover_url?: string
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          published?: boolean
+          title?: string
+          video_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_lessons_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "video_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -254,9 +334,9 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_owner: { Args: never; Returns: boolean }
+      is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_my_sessions: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           id: string
@@ -267,7 +347,7 @@ export type Database = {
         }[]
       }
       owner_dashboard_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           published_modules: number
           recent_admin_actions: number
@@ -275,7 +355,7 @@ export type Database = {
           total_users: number
         }[]
       }
-      publish_content: { Args: never; Returns: number }
+      publish_content: { Args: Record<PropertyKey, never>; Returns: number }
       set_admin_role: {
         Args: { _enabled: boolean; _target_user_id: string }
         Returns: undefined

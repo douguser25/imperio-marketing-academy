@@ -20,6 +20,9 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as CategoriasSubcategoriaIdRouteImport } from './routes/categorias.$subcategoriaId'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
+import { Route as VideoaulasIndexRouteImport } from './routes/videoaulas.index'
+import { Route as VideoaulasAulaIdRouteImport } from './routes/videoaulas.$aulaId'
+import { Route as AuthenticatedAdminVideoaulasRouteImport } from './routes/_authenticated/admin_.videoaulas'
 import { Route as CursosModuloIdIndexRouteImport } from './routes/cursos.$moduloId.index'
 import { Route as CursosModuloIdQuizRouteImport } from './routes/cursos.$moduloId.quiz'
 import { Route as CursosModuloIdAulaAulaIdRouteImport } from './routes/cursos.$moduloId.aula.$aulaId'
@@ -80,6 +83,22 @@ const CursosIndexRoute = CursosIndexRouteImport.update({
   path: '/cursos/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VideoaulasIndexRoute = VideoaulasIndexRouteImport.update({
+  id: '/videoaulas/',
+  path: '/videoaulas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VideoaulasAulaIdRoute = VideoaulasAulaIdRouteImport.update({
+  id: '/videoaulas/$aulaId',
+  path: '/videoaulas/$aulaId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminVideoaulasRoute =
+  AuthenticatedAdminVideoaulasRouteImport.update({
+    id: '/admin_/videoaulas',
+    path: '/admin/videoaulas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const CursosModuloIdIndexRoute = CursosModuloIdIndexRouteImport.update({
   id: '/cursos/$moduloId/',
   path: '/cursos/$moduloId/',
@@ -107,7 +126,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/categorias/$subcategoriaId': typeof CategoriasSubcategoriaIdRoute
+  '/videoaulas/$aulaId': typeof VideoaulasAulaIdRoute
   '/cursos/': typeof CursosIndexRoute
+  '/videoaulas/': typeof VideoaulasIndexRoute
+  '/admin/videoaulas': typeof AuthenticatedAdminVideoaulasRoute
   '/cursos/$moduloId/quiz': typeof CursosModuloIdQuizRoute
   '/cursos/$moduloId/': typeof CursosModuloIdIndexRoute
   '/cursos/$moduloId/aula/$aulaId': typeof CursosModuloIdAulaAulaIdRoute
@@ -122,7 +144,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/categorias/$subcategoriaId': typeof CategoriasSubcategoriaIdRoute
+  '/videoaulas/$aulaId': typeof VideoaulasAulaIdRoute
   '/cursos': typeof CursosIndexRoute
+  '/videoaulas': typeof VideoaulasIndexRoute
+  '/admin/videoaulas': typeof AuthenticatedAdminVideoaulasRoute
   '/cursos/$moduloId/quiz': typeof CursosModuloIdQuizRoute
   '/cursos/$moduloId': typeof CursosModuloIdIndexRoute
   '/cursos/$moduloId/aula/$aulaId': typeof CursosModuloIdAulaAulaIdRoute
@@ -139,7 +164,10 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/categorias/$subcategoriaId': typeof CategoriasSubcategoriaIdRoute
+  '/videoaulas/$aulaId': typeof VideoaulasAulaIdRoute
   '/cursos/': typeof CursosIndexRoute
+  '/videoaulas/': typeof VideoaulasIndexRoute
+  '/_authenticated/admin_/videoaulas': typeof AuthenticatedAdminVideoaulasRoute
   '/cursos/$moduloId/quiz': typeof CursosModuloIdQuizRoute
   '/cursos/$moduloId/': typeof CursosModuloIdIndexRoute
   '/cursos/$moduloId/aula/$aulaId': typeof CursosModuloIdAulaAulaIdRoute
@@ -156,7 +184,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/configuracoes'
     | '/categorias/$subcategoriaId'
+    | '/videoaulas/$aulaId'
     | '/cursos/'
+    | '/videoaulas/'
+    | '/admin/videoaulas'
     | '/cursos/$moduloId/quiz'
     | '/cursos/$moduloId/'
     | '/cursos/$moduloId/aula/$aulaId'
@@ -171,7 +202,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/configuracoes'
     | '/categorias/$subcategoriaId'
+    | '/videoaulas/$aulaId'
     | '/cursos'
+    | '/videoaulas'
+    | '/admin/videoaulas'
     | '/cursos/$moduloId/quiz'
     | '/cursos/$moduloId'
     | '/cursos/$moduloId/aula/$aulaId'
@@ -187,7 +221,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/configuracoes'
     | '/categorias/$subcategoriaId'
+    | '/videoaulas/$aulaId'
     | '/cursos/'
+    | '/videoaulas/'
+    | '/_authenticated/admin_/videoaulas'
     | '/cursos/$moduloId/quiz'
     | '/cursos/$moduloId/'
     | '/cursos/$moduloId/aula/$aulaId'
@@ -202,7 +239,9 @@ export interface RootRouteChildren {
   ProgressoRoute: typeof ProgressoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   CategoriasSubcategoriaIdRoute: typeof CategoriasSubcategoriaIdRoute
+  VideoaulasAulaIdRoute: typeof VideoaulasAulaIdRoute
   CursosIndexRoute: typeof CursosIndexRoute
+  VideoaulasIndexRoute: typeof VideoaulasIndexRoute
   CursosModuloIdQuizRoute: typeof CursosModuloIdQuizRoute
   CursosModuloIdIndexRoute: typeof CursosModuloIdIndexRoute
   CursosModuloIdAulaAulaIdRoute: typeof CursosModuloIdAulaAulaIdRoute
@@ -287,6 +326,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CursosIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/videoaulas/': {
+      id: '/videoaulas/'
+      path: '/videoaulas'
+      fullPath: '/videoaulas/'
+      preLoaderRoute: typeof VideoaulasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/videoaulas/$aulaId': {
+      id: '/videoaulas/$aulaId'
+      path: '/videoaulas/$aulaId'
+      fullPath: '/videoaulas/$aulaId'
+      preLoaderRoute: typeof VideoaulasAulaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin_/videoaulas': {
+      id: '/_authenticated/admin_/videoaulas'
+      path: '/admin/videoaulas'
+      fullPath: '/admin/videoaulas'
+      preLoaderRoute: typeof AuthenticatedAdminVideoaulasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/cursos/$moduloId/': {
       id: '/cursos/$moduloId/'
       path: '/cursos/$moduloId'
@@ -314,11 +374,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedAdminVideoaulasRoute: typeof AuthenticatedAdminVideoaulasRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedAdminVideoaulasRoute: AuthenticatedAdminVideoaulasRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -333,7 +395,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProgressoRoute: ProgressoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   CategoriasSubcategoriaIdRoute: CategoriasSubcategoriaIdRoute,
+  VideoaulasAulaIdRoute: VideoaulasAulaIdRoute,
   CursosIndexRoute: CursosIndexRoute,
+  VideoaulasIndexRoute: VideoaulasIndexRoute,
   CursosModuloIdQuizRoute: CursosModuloIdQuizRoute,
   CursosModuloIdIndexRoute: CursosModuloIdIndexRoute,
   CursosModuloIdAulaAulaIdRoute: CursosModuloIdAulaAulaIdRoute,

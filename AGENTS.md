@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Keep AI credit arithmetic in a browser-safe pure rules module with explicit refill quantities; durable balance enforcement must happen atomically in the database, never from browser state, to prevent reload and concurrency bypasses.
+- Keep video lessons and categories separate from existing course content; enforce publication visibility and privileged writes with database RLS, and only embed allowlisted YouTube/Vimeo URLs.

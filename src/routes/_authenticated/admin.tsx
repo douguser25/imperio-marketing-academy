@@ -127,6 +127,7 @@ function OwnerPanel() {
             Edite e salve como rascunho. Nada muda para os alunos até você clicar em Publicar.
           </p>
         </div>
+        <Button asChild variant="imperial"><Link to="/admin/videoaulas"><Plus /> Gerenciar Videoaulas</Link></Button>
       </div>
 
       <div

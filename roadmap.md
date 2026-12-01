@@ -1,5 +1,10 @@
 # Roadmap — IMPÉRIO DIGITAL
 
+- [ ] Biblioteca de videoaulas com categorias e páginas individuais
+- [ ] Gerenciamento exclusivo do proprietário: botão +, aulas, capas, categorias, publicação e exclusão
+- [ ] Testar videoaulas, permissões e navegação em celular e computador
+- [x] Biblioteca começa vazia; o proprietário adicionará os vídeos pelo botão +
+
 - [ ] Créditos de IA vinculados à conta: 20 iniciais, custo de 1 por mensagem, recarga de exatamente 20 a cada 20 horas sem apagar o saldo
 - [ ] Histórico de várias conversas vinculado à conta, com URLs próprias e respostas reais da IA
 - [x] Cálculo testado de renovação acumulativa, saldo inicial e custo por mensagem

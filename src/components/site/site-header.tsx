@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 const nav = [
   { to: "/", label: "Início" },
   { to: "/cursos", label: "Cursos" },
+  { to: "/videoaulas", label: "Videoaulas" },
   { to: "/dicas", label: "Dicas" },
   { to: "/glossario", label: "Glossário" },
   { to: "/progresso", label: "Meu progresso" },
@@ -40,20 +41,20 @@ export function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {nav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
+              className="rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:flex">
           {loading ? null : user ? (
             <>
               <Link to="/configuracoes" className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary" aria-label="Configurações">
@@ -76,7 +77,7 @@ export function SiteHeader() {
 
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="imperial" size="icon" className="lg:hidden" aria-label="Abrir menu">
+            <Button variant="imperial" size="icon" className="xl:hidden" aria-label="Abrir menu">
               <Menu />
             </Button>
           </SheetTrigger>
