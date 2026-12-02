@@ -1,5 +1,9 @@
 # Roadmap — IMPÉRIO DIGITAL
 
+- [ ] Ajustar nome Vídeo Aula e menu Painel Administrativo acima de Configurações
+- [ ] Restringir todas as permissões administrativas ao único proprietário confirmado
+- [ ] Adicionar upload de capa e salvar/publicar no cadastro existente; testar operações reais
+
 - [ ] Biblioteca de videoaulas com categorias e páginas individuais
 - [ ] Gerenciamento exclusivo do proprietário: botão +, aulas, capas, categorias, publicação e exclusão
 - [ ] Testar videoaulas, permissões e navegação em celular e computador

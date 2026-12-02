@@ -91,7 +91,7 @@ export function AiChat() {
         message,
         history: [...priorMessages, { role: "user", content: message }],
         locale: typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "pt-BR",
-        context: typeof window !== "undefined" ? { pathname: window.location.pathname, title: document.title } : undefined,
+        ...(typeof window !== "undefined" ? { context: { pathname: window.location.pathname, title: document.title } } : {}),
       });
       const answer = newMessage("assistant", result.reply);
       setConversations((current) => current.map((conversation) => conversation.id === conversationId

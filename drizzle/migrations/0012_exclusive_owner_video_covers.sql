@@ -1,0 +1,15 @@
+CREATE OR REPLACE FUNCTION public.is_owner() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT EXISTS (SELECT 1 FROM auth.users WHERE id = (select auth.uid()) AND lower(email) = 'danielrodrigues98876@gmail.com' AND email_confirmed_at IS NOT NULL); $$;
+REVOKE EXECUTE ON FUNCTION public.is_owner() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.is_owner() TO authenticated, service_role;
+CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$ SELECT EXISTS (SELECT 1 FROM public.user_roles r JOIN auth.users u ON u.id=r.user_id WHERE r.user_id=_user_id AND r.role=_role AND (_role <> 'admin' OR (lower(u.email)='danielrodrigues98876@gmail.com' AND u.email_confirmed_at IS NOT NULL))); $$;
+CREATE OR REPLACE FUNCTION public.set_admin_role(_target_user_id uuid, _enabled boolean) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$ BEGIN IF NOT public.is_owner() THEN RAISE EXCEPTION 'owner access required' USING ERRCODE='42501'; END IF; IF _enabled THEN RAISE EXCEPTION 'Only the verified owner may hold administrative permissions' USING ERRCODE='42501'; END IF; IF _target_user_id IS NULL OR _enabled IS NULL OR _target_user_id=(select auth.uid()) THEN RAISE EXCEPTION 'invalid target' USING ERRCODE='22023'; END IF; DELETE FROM public.user_roles WHERE user_id=_target_user_id AND role='admin'; INSERT INTO public.admin_activity(actor_id,action,target_user_id,details) VALUES ((select auth.uid()),'admin.revoke',_target_user_id,'{"enabled":false}'); END; $$;
+ALTER POLICY "Admins and owner read drafts" ON public.content_drafts TO authenticated USING ((select public.is_owner()));
+ALTER POLICY "Admins and owner insert drafts" ON public.content_drafts TO authenticated WITH CHECK ((select public.is_owner()));
+ALTER POLICY "Admins and owner update drafts" ON public.content_drafts TO authenticated USING ((select public.is_owner())) WITH CHECK ((select public.is_owner()));
+ALTER POLICY "Admins and owner delete drafts" ON public.content_drafts TO authenticated USING ((select public.is_owner()));
+ALTER TABLE public.video_lessons ADD COLUMN cover_path text NOT NULL DEFAULT '';
+CREATE INDEX video_lessons_cover_path_idx ON public.video_lessons(cover_path) WHERE cover_path <> '';
+CREATE POLICY "Published video cover read" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id='video-covers' AND EXISTS (SELECT 1 FROM public.video_lessons WHERE cover_path=name AND published AND authorized));
+CREATE POLICY "Owner video cover read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='video-covers' AND (select public.is_owner()));
+CREATE POLICY "Owner video cover upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='video-covers' AND (select public.is_owner()));
+CREATE POLICY "Owner video cover delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id='video-covers' AND (select public.is_owner()));

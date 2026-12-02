@@ -278,6 +278,7 @@ export type Database = {
         Row: {
           authorized: boolean
           category_id: string
+          cover_path: string
           cover_url: string
           created_at: string
           description: string
@@ -291,6 +292,7 @@ export type Database = {
         Insert: {
           authorized?: boolean
           category_id: string
+          cover_path?: string
           cover_url?: string
           created_at?: string
           description?: string
@@ -303,6 +305,7 @@ export type Database = {
         Update: {
           authorized?: boolean
           category_id?: string
+          cover_path?: string
           cover_url?: string
           created_at?: string
           description?: string
