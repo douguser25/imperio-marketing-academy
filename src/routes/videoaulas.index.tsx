@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Film, Play, Search } from "lucide-react";
+import { Film, Play, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
@@ -17,9 +17,9 @@ export const Route = createFileRoute("/videoaulas/")({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(videoLibraryQuery(deps.pagina ?? 0, deps.categoria ?? "", deps.busca ?? "")),
   head: () => ({ meta: [
-    { title: "Aulas em Vídeo — IMPÉRIO DIGITAL" },
+    { title: "Vídeo Aula — IMPÉRIO DIGITAL" },
     { name: "description", content: "Biblioteca de videoaulas de marketing digital, organizada por categorias no IMPÉRIO DIGITAL." },
-    { property: "og:title", content: "Aulas em Vídeo — IMPÉRIO DIGITAL" },
+    { property: "og:title", content: "Vídeo Aula — IMPÉRIO DIGITAL" },
     { property: "og:description", content: "Explore as videoaulas publicadas pelo proprietário do IMPÉRIO DIGITAL." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -38,11 +38,11 @@ function VideoLibrary() {
     .filter((group) => group.lessons.length > 0);
 
   return <>
-    <PageHero eyebrow="Biblioteca" title={<>Aulas em <span className="text-gold">Vídeo</span></>} />
+    <PageHero eyebrow="Biblioteca" title={<span className="text-gold">Vídeo Aula</span>} />
     <section className="mx-auto max-w-6xl px-5 py-10">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">Explore as aulas por categoria.</p>
-        {owner.data === true && <Button asChild variant="imperial"><Link to="/admin/videoaulas">+ Adicionar aula</Link></Button>}
+        {owner.data === true && <Button asChild variant="imperial" size="icon" aria-label="Adicionar videoaula" title="Adicionar videoaula"><Link to="/admin/videoaulas" search={{ novo: true }}><Plus /></Link></Button>}
       </div>
       <form className="flex flex-col gap-3 md:flex-row" onSubmit={(event) => { event.preventDefault(); navigate({ search: { ...search, busca: term, pagina: 0 } }); }}>
         <label className="relative min-w-0 flex-1">
@@ -51,7 +51,7 @@ function VideoLibrary() {
         </label>
         <select aria-label="Filtrar categoria" value={search.categoria ?? ""} className="h-10 rounded-md border border-input bg-surface px-3 text-foreground md:max-w-xs" onChange={(event) => navigate({ search: { ...search, categoria: event.target.value, pagina: 0 } })}>
           <option value="">Todas as categorias</option>
-          {grouped.map(({ category }) => <option key={category.id} value={category.id}>{category.title}</option>)}
+          {data.categories.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
         </select>
         <Button variant="imperial" type="submit"><Search /> Buscar</Button>
       </form>

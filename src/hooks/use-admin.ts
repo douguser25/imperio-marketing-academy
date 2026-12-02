@@ -13,10 +13,7 @@ export function useIsOwner() {
     queryFn: async () => {
       // The database function checks the caller's verified Supabase UID against
       // the private owner_accounts table; browser-supplied role values are ignored.
-      const callOwnerCheck = supabase.rpc as unknown as (
-        functionName: string,
-      ) => Promise<{ data: boolean | null; error: { message: string } | null }>;
-      const { data, error } = await callOwnerCheck("is_owner");
+      const { data, error } = await supabase.rpc("is_owner");
       if (error) throw new Error(error.message);
       return data === true;
     },
@@ -106,10 +103,7 @@ export function useOwnerDashboardStats(enabled: boolean) {
     queryKey: ["owner", "dashboard-stats"],
     enabled,
     queryFn: async (): Promise<OwnerDashboardStats> => {
-      const callStats = supabase.rpc as unknown as (
-        functionName: string,
-      ) => Promise<{ data: OwnerDashboardStats[] | null; error: { message: string } | null }>;
-      const { data, error } = await callStats("owner_dashboard_stats");
+      const { data, error } = await supabase.rpc("owner_dashboard_stats");
       if (error) throw new Error(error.message);
       if (!data?.[0]) throw new Error("Owner dashboard statistics were not returned.");
       return data[0];
@@ -121,11 +115,7 @@ export function useSetAdminRole() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: { targetUserId: string; enabled: boolean }) => {
-      const callSetRole = supabase.rpc as unknown as (
-        functionName: string,
-        args: { _target_user_id: string; _enabled: boolean },
-      ) => Promise<{ error: { message: string } | null }>;
-      const { error } = await callSetRole("set_admin_role", {
+      const { error } = await supabase.rpc("set_admin_role", {
         _target_user_id: input.targetUserId,
         _enabled: input.enabled,
       });

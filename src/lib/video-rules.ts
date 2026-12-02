@@ -19,3 +19,9 @@ export function parseVideoUrl(input: string): { url: string; embed: string; prov
 export function mayPublishVideo(authorized: boolean, videoUrl: string) {
   return authorized && parseVideoUrl(videoUrl) !== null;
 }
+
+export function validateVideoCover(file: { type: string; size: number }): string | null {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return "Escolha uma imagem JPG, PNG ou WebP.";
+  if (file.size > 5 * 1024 * 1024) return "A imagem deve ter no máximo 5 MB.";
+  return null;
+}

@@ -122,12 +122,12 @@ function OwnerPanel() {
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="eyebrow">Área do proprietário</p>
-          <h1 className="mt-2 text-4xl font-semibold md:text-5xl">Painel administrativo</h1>
+          <h1 className="mt-2 text-4xl font-semibold md:text-5xl">Painel Administrativo</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Edite e salve como rascunho. Nada muda para os alunos até você clicar em Publicar.
           </p>
         </div>
-        <Button asChild variant="imperial"><Link to="/admin/videoaulas"><Plus /> Gerenciar Videoaulas</Link></Button>
+        <Button asChild variant="imperial"><Link to="/admin/videoaulas" search={{ novo: false }}><Plus /> Gerenciar Vídeo Aula</Link></Button>
       </div>
 
       <div

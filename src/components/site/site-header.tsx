@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Menu, Settings, UserRound } from "lucide-react";
+import { LogOut, Menu, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { useState } from "react";
 import { CategoryMenu } from "./category-menu";
 import { Logo } from "./logo";
@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { displayName, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { useIsOwner } from "@/hooks/use-admin";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const nav = [
   { to: "/", label: "Início" },
   { to: "/cursos", label: "Cursos" },
-  { to: "/videoaulas", label: "Videoaulas" },
+  { to: "/videoaulas", label: "Vídeo Aula" },
   { to: "/dicas", label: "Dicas" },
   { to: "/glossario", label: "Glossário" },
   { to: "/progresso", label: "Meu progresso" },
@@ -21,6 +23,7 @@ const nav = [
 
 export function SiteHeader() {
   const { user, loading } = useAuth();
+  const owner = useIsOwner();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -57,11 +60,13 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 xl:flex">
           {loading ? null : user ? (
             <>
-              <Link to="/configuracoes" className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary" aria-label="Configurações">
-                <UserRound className="h-4 w-4 text-primary" />
-                {displayName(user)}
-                <Settings className="h-4 w-4" />
-              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" aria-label="Menu de configurações"><UserRound className="text-primary" /><span className="max-w-32 truncate">{displayName(user)}</span><Settings /></Button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {owner.data === true && <DropdownMenuItem asChild><Link to="/admin"><ShieldCheck /> Painel Administrativo</Link></DropdownMenuItem>}
+                  <DropdownMenuItem asChild><Link to="/configuracoes"><Settings /> Configurações</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button variant="ghost" size="sm" onClick={signOut}>
                 <LogOut /> Sair
               </Button>
@@ -117,6 +122,7 @@ export function SiteHeader() {
                   <p className="text-sm text-muted-foreground">
                     Olá, <span className="text-foreground">{displayName(user)}</span>
                   </p>
+                  {owner.data === true && <Button asChild variant="imperial" className="w-full"><Link to="/admin" onClick={() => setOpen(false)}><ShieldCheck /> Painel Administrativo</Link></Button>}
                   <Button asChild variant="imperial" className="w-full">
                     <Link to="/configuracoes" onClick={() => setOpen(false)}>
                       <Settings /> Configurações

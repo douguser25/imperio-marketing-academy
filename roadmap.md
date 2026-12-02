@@ -1,12 +1,12 @@
 # Roadmap — IMPÉRIO DIGITAL
 
-- [ ] Ajustar nome Vídeo Aula e menu Painel Administrativo acima de Configurações
-- [ ] Restringir todas as permissões administrativas ao único proprietário confirmado
-- [ ] Adicionar upload de capa e salvar/publicar no cadastro existente; testar operações reais
+- [x] Ajustar nome Vídeo Aula e menu Painel Administrativo acima de Configurações
+- [x] Restringir todas as permissões administrativas ao único proprietário confirmado
+- [x] Adicionar upload de capa e salvar/publicar no cadastro existente; testar operações reais
 
-- [ ] Biblioteca de videoaulas com categorias e páginas individuais
-- [ ] Gerenciamento exclusivo do proprietário: botão +, aulas, capas, categorias, publicação e exclusão
-- [ ] Testar videoaulas, permissões e navegação em celular e computador
+- [x] Biblioteca de videoaulas com categorias e páginas individuais
+- [x] Gerenciamento exclusivo do proprietário: botão +, aulas, capas, categorias, publicação e exclusão
+- [x] Testar videoaulas, permissões e navegação em celular e computador
 - [x] Biblioteca começa vazia; o proprietário adicionará os vídeos pelo botão +
 
 - [ ] Créditos de IA vinculados à conta: 20 iniciais, custo de 1 por mensagem, recarga de exatamente 20 a cada 20 horas sem apagar o saldo
