@@ -64,6 +64,56 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          messages: NonNullable<Json>
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          messages?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messages?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_credits: {
+        Row: {
+          balance: number
+          credit_day: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          credit_day?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          credit_day?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       content_drafts: {
         Row: {
           data: NonNullable<Json>
@@ -330,6 +380,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_credit_status: { Args: { _user_id: string }; Returns: number }
+      consume_ai_credit: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -349,6 +401,7 @@ export type Database = {
           user_agent: string
         }[]
       }
+      my_ai_credits: { Args: Record<PropertyKey, never>; Returns: number }
       owner_dashboard_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -358,7 +411,15 @@ export type Database = {
           total_users: number
         }[]
       }
+      owner_set_ai_credits: {
+        Args: { _balance: number; _email: string }
+        Returns: number
+      }
       publish_content: { Args: Record<PropertyKey, never>; Returns: number }
+      refund_ai_credit: {
+        Args: { _day: string; _user_id: string }
+        Returns: number
+      }
       set_admin_role: {
         Args: { _enabled: boolean; _target_user_id: string }
         Returns: undefined
