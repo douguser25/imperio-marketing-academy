@@ -9,10 +9,19 @@ import {
   createAiConversation,
   type AiChatMessage,
   type AiConversation,
-  loadAiConversations,
-  requestAiAssistant,
-  saveAiConversations,
 } from "@/lib/ai-chat-history";
+import { useServerFn } from "@tanstack/react-start";
+import { askImperiaAi, getMyAiCredits } from "@/lib/ai.functions";
+import { supabase } from "@/integrations/supabase/client";
+
+async function persistConversation(userId: string, conversation: AiConversation) {
+  if (conversation.messages.length <= 1) return;
+  const { error } = await supabase.from("ai_conversations").upsert({
+    id: conversation.id, user_id: userId, title: conversation.title,
+    messages: conversation.messages as unknown as never, updated_at: conversation.updatedAt,
+  });
+  if (error) console.error("[IMPERIA AI] save conversation failed", error.message);
+}
 
 const assistantIntro = "Olá! Sou a IMPERIA AI. Como posso ajudar com marketing, negócios ou seus estudos hoje?";
 
@@ -32,16 +41,33 @@ export function AiChat() {
   const [credits, setCredits] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const saved = loadAiConversations();
-    const initial = saved.length ? saved : [createAiConversation(assistantIntro)];
-    setConversations(initial);
-    setActiveId(initial[0]?.id ?? null);
-  }, []);
+  const ask = useServerFn(askImperiaAi);
+  const fetchCredits = useServerFn(getMyAiCredits);
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (conversations.length) saveAiConversations(conversations);
-  }, [conversations]);
+    let cancelled = false;
+    async function load() {
+      let saved: AiConversation[] = [];
+      if (userId) {
+        const { data, error } = await supabase.from("ai_conversations")
+          .select("id,title,updated_at,messages").order("updated_at", { ascending: false }).limit(30);
+        if (error) console.error("[IMPERIA AI] load conversations failed", error.message);
+        saved = (data ?? []).map((row) => ({ id: row.id, title: row.title, updatedAt: row.updated_at, messages: (row.messages as unknown as AiChatMessage[]) ?? [] }));
+      }
+      if (cancelled) return;
+      const initial = [createAiConversation(assistantIntro), ...saved];
+      setConversations(initial);
+      setActiveId(initial[0]?.id ?? null);
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !open) return;
+    fetchCredits().then((r) => setCredits(r.credits)).catch(() => setCredits(null));
+  }, [userId, open, fetchCredits]);
 
   const activeConversation = conversations.find((item) => item.id === activeId) ?? null;
 
@@ -78,7 +104,7 @@ export function AiChat() {
     const sentAt = newMessage("user", message);
     const priorMessages = activeConversation.messages
       .filter((item) => item.content.trim())
-      .slice(-12)
+      .slice(-11)
       .map(({ role, content }) => ({ role, content }));
     setDraft("");
     setSending(true);
@@ -87,17 +113,19 @@ export function AiChat() {
       : conversation));
 
     try {
-      const result = await requestAiAssistant({
-        message,
-        history: [...priorMessages, { role: "user", content: message }],
-        locale: typeof navigator !== "undefined" && navigator.language.toLowerCase().startsWith("en") ? "en" : "pt-BR",
-        ...(typeof window !== "undefined" ? { context: { pathname: window.location.pathname, title: document.title } } : {}),
-      });
+      const result = await ask({ data: { message, history: [...priorMessages, { role: "user", content: message }] } });
+      if (typeof result.credits === "number") setCredits(result.credits);
+      if (!result.ok) throw new Error(result.error);
       const answer = newMessage("assistant", result.reply);
-      setConversations((current) => current.map((conversation) => conversation.id === conversationId
-        ? { ...conversation, updatedAt: answer.createdAt, messages: [...conversation.messages, answer].slice(-100) }
-        : conversation));
-      if (typeof result.creditsRemaining === "number") setCredits(result.creditsRemaining);
+      const base = activeConversation;
+      const finalConversation: AiConversation = {
+        ...base,
+        title: base.messages.length <= 1 ? message.slice(0, 54) : base.title,
+        updatedAt: answer.createdAt,
+        messages: [...base.messages, sentAt, answer].slice(-100),
+      };
+      setConversations((current) => current.map((conversation) => conversation.id === conversationId ? finalConversation : conversation));
+      if (user) await persistConversation(user.id, finalConversation);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "Tente novamente em instantes.";
       updateConversationById(conversationId, newMessage("assistant", `Não consegui concluir sua solicitação. ${detail}`));
@@ -155,7 +183,7 @@ export function AiChat() {
               {showHistory ? (
                 <div className="min-h-0 flex-1 overflow-y-auto p-3" aria-label="Histórico de conversas">
                   <div className="mb-2 flex items-center justify-between px-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Conversas neste dispositivo</p>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Suas conversas</p>
                     <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={startConversation}><Plus className="h-3.5 w-3.5" /> Nova</Button>
                   </div>
                   {conversations.map((conversation) => (
@@ -192,7 +220,7 @@ export function AiChat() {
                         </Button>
                       </form>
                     )}
-                    <p className="mt-2 text-center text-[10px] text-muted-foreground">Histórico local neste dispositivo · créditos validados pelo servidor</p>
+                    <p className="mt-2 text-center text-[10px] text-muted-foreground">Histórico salvo na sua conta · 20 créditos por dia</p>
                   </div>
                 </>
               )}

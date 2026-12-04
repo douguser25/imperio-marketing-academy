@@ -9,10 +9,12 @@
 - [x] Testar videoaulas, permissões e navegação em celular e computador
 - [x] Biblioteca começa vazia; o proprietário adicionará os vídeos pelo botão +
 
-- [ ] Créditos de IA vinculados à conta: 20 iniciais, custo de 1 por mensagem, recarga de exatamente 20 a cada 20 horas sem apagar o saldo
-- [ ] Histórico de várias conversas vinculado à conta, com URLs próprias e respostas reais da IA
+- [x] Créditos de IA na conta: 20 por dia, voltam para 20 à meia-noite (Brasília), 1 por mensagem, ajuste do proprietário no painel
+- [x] Histórico de conversas salvo na conta com respostas reais da IA
 - [x] Cálculo testado de renovação acumulativa, saldo inicial e custo por mensagem
-- [ ] Verificar créditos e histórico com login real, recarga, atualização da página, novo login e requisições simultâneas
+- [x] Testado com login real: resposta, desconto de 1 crédito, saldo e histórico mantidos após recarregar
+- [ ] Vídeos: TikTok, envio pelo iPhone e continuar de onde parou
+- [ ] 13 aulas novas e revisão geral
 - [x] Corrigir erro existente que impede abrir a página de progresso
 - [x] Corrigir tipos dos links de login sem mudar o fluxo OAuth e concluir o campo de idioma já previsto no perfil
 
