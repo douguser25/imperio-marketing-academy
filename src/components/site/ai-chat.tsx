@@ -212,6 +212,10 @@ export function AiChat() {
                         <p className="text-muted-foreground">Entre na sua conta para conversar com a IA.</p>
                         <Button asChild variant="imperial" size="sm" className="mt-2"><Link to="/auth" search={{ redirect: undefined }}>Entrar</Link></Button>
                       </div>
+                    ) : credits === 0 ? (
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-center text-sm text-muted-foreground">
+                        Seus 20 créditos de hoje acabaram. Eles voltam à meia-noite (horário de Brasília). Seu histórico continua salvo.
+                      </div>
                     ) : (
                       <form onSubmit={submitQuestion} className="flex items-end gap-2">
                         <Textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Escreva sua pergunta…" aria-label="Digite sua pergunta" rows={2} maxLength={4000} disabled={sending} className="max-h-28 min-h-11 resize-none" />
