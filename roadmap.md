@@ -13,8 +13,9 @@
 - [x] Histórico de conversas salvo na conta com respostas reais da IA
 - [x] Cálculo testado de renovação acumulativa, saldo inicial e custo por mensagem
 - [x] Testado com login real: resposta, desconto de 1 crédito, saldo e histórico mantidos após recarregar
-- [ ] Vídeos: TikTok, envio pelo iPhone e continuar de onde parou
-- [ ] 13 aulas novas e revisão geral
+- [ ] Vídeos: TikTok, envio pelo iPhone e continuar de onde parou (banco e armazenamento prontos; player e testes em andamento)
+- [ ] 13 aulas novas escolhidas pelo agente, sem repetir o conteúdo atual
+- [ ] Revisão geral dos fluxos existentes e da responsividade
 - [x] Corrigir erro existente que impede abrir a página de progresso
 - [x] Corrigir tipos dos links de login sem mudar o fluxo OAuth e concluir o campo de idioma já previsto no perfil
 

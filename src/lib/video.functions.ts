@@ -44,9 +44,18 @@ export const getVideoLesson = createServerFn({ method: "GET" })
     const client = publicClient();
     const { data: lesson, error } = await client.from("video_lessons").select("*").eq("id", data.id).eq("published", true).eq("authorized", true).maybeSingle();
     if (error) throw new Error("Não foi possível abrir a videoaula.");
-    if (lesson?.cover_path) {
-      const cover = await client.storage.from("video-covers").createSignedUrl(lesson.cover_path, 3600);
-      return { ...lesson, cover_url: cover.data?.signedUrl || lesson.cover_url };
-    }
-    return lesson;
+    if (!lesson) return null;
+    const [cover, playback] = await Promise.all([
+      lesson.cover_path
+        ? client.storage.from("video-covers").createSignedUrl(lesson.cover_path, 3600)
+        : Promise.resolve(null),
+      lesson.video_path
+        ? client.storage.from("video-lessons").createSignedUrl(lesson.video_path, 3600)
+        : Promise.resolve(null),
+    ]);
+    return {
+      ...lesson,
+      cover_url: cover?.data?.signedUrl || lesson.cover_url,
+      playback_url: playback?.data?.signedUrl || "",
+    };
   });

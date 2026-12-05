@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { VideoPlayer } from "@/components/video/video-player";
 import { parseVideoUrl } from "@/lib/video-rules";
 import { videoLessonQuery } from "@/lib/video-query";
 
@@ -33,7 +34,13 @@ function VideoLesson() {
     <Button asChild variant="ghost" className="mb-6"><Link to="/videoaulas"><ArrowLeft /> Todas as videoaulas</Link></Button>
     <h1 className="break-words text-3xl font-semibold md:text-5xl">{lesson.title}</h1>
     <div className="mt-8 aspect-video overflow-hidden rounded-lg border border-border bg-surface">
-      {video ? <iframe className="h-full w-full" src={video.embed} title={lesson.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <p role="alert" className="p-6">O link desta videoaula está indisponível.</p>}
+      <VideoPlayer
+        lessonId={lesson.id}
+        title={lesson.title}
+        video={video}
+        playbackUrl={lesson.playback_url}
+        poster={lesson.cover_url}
+      />
     </div>
     {video && <Button asChild variant="ghost" size="sm" className="mt-3"><a href={video.url} target="_blank" rel="noopener noreferrer"><ExternalLink /> Abrir no {video.provider}</a></Button>}
     <p className="mt-6 max-w-3xl whitespace-pre-wrap break-words leading-relaxed text-muted-foreground">{lesson.description}</p>

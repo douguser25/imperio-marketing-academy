@@ -324,6 +324,49 @@ export type Database = {
         }
         Relationships: []
       }
+      video_lesson_progress: {
+        Row: {
+          completed: boolean
+          duration_seconds: number
+          lesson_id: string
+          position_seconds: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed?: boolean
+          duration_seconds?: number
+          lesson_id: string
+          position_seconds?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          duration_seconds?: number
+          lesson_id?: string
+          position_seconds?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "video_lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_lesson_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_lessons: {
         Row: {
           authorized: boolean
@@ -336,6 +379,7 @@ export type Database = {
           position: number
           published: boolean
           title: string
+          video_path: string
           video_url: string
         }
         ComputedFields: never
@@ -350,6 +394,7 @@ export type Database = {
           position?: number
           published?: boolean
           title: string
+          video_path?: string
           video_url: string
         }
         Update: {
@@ -363,6 +408,7 @@ export type Database = {
           position?: number
           published?: boolean
           title?: string
+          video_path?: string
           video_url?: string
         }
         Relationships: [
