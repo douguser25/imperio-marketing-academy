@@ -7,6 +7,9 @@ import { conteudo } from "./modules/06-conteudo";
 import { psicologia } from "./modules/07-psicologia";
 import { gestao } from "./modules/08-gestao";
 import { inteligenciaArtificial } from "./modules/09-inteligencia-artificial";
+import { copywriting } from "./modules/10-copywriting";
+import { relacionamento } from "./modules/11-relacionamento";
+import { planejamentoFinanceiro } from "./modules/12-planejamento";
 import type { CourseModule } from "./types";
 
 /** Built-in course content. Published edits from the owner panel are merged over it. */
@@ -20,6 +23,9 @@ export const defaultModules: CourseModule[] = [
   psicologia,
   gestao,
   inteligenciaArtificial,
+  copywriting,
+  relacionamento,
+  planejamentoFinanceiro,
 ];
 
 /** Stable key stored in the database for a lesson. */

@@ -29,6 +29,9 @@ const M6 = "criacao-de-conteudo";
 const M7 = "psicologia-das-vendas";
 const M8 = "gestao-e-estrategias";
 const M9 = "inteligencia-artificial-no-marketing";
+const M10 = "copywriting-na-pratica";
+const M11 = "relacionamento-com-clientes";
+const M12 = "planejamento-e-financas";
 
 /** Navigation only: groups the existing lessons by theme. Lessons are not duplicated. */
 export const categories: Category[] = [
@@ -41,7 +44,7 @@ export const categories: Category[] = [
         id: "vendas",
         title: "Vendas",
         description: "Como vender pela internet e entender a decisão de compra.",
-        items: [{ module: M2 }, { module: M7 }],
+        items: [{ module: M2 }, { module: M7 }, { module: M11 }],
       },
       {
         id: "trafego-pago",
@@ -65,6 +68,7 @@ export const categories: Category[] = [
           { module: M2, lesson: "apresentar-produtos" },
           { module: M7, lesson: "apresentar-beneficios" },
           { module: M7, lesson: "persuasao-etica" },
+          { module: M10 },
         ],
       },
     ],
@@ -134,6 +138,7 @@ export const categories: Category[] = [
           { module: M5, lesson: "estrategias-de-divulgacao" },
           { module: M8, lesson: "estrategias-melhores" },
           { module: M8, lesson: "planejar-crescimento" },
+          { module: M12 },
         ],
       },
       {

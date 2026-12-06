@@ -26,8 +26,8 @@ function brasiliaDayIndex(timestamp: number): number {
 }
 
 /**
- * Add 20 credits per elapsed calendar day in America/Sao_Paulo, preserving
- * unused balance. Use this only for presentation/testing, never enforcement.
+ * Reset the balance to the daily amount once a new America/Sao_Paulo calendar
+ * day starts; unused credits do not carry over. Use this only for presentation/testing, never enforcement.
  */
 export function renewAiCredits(state: AiCreditState, now: number, refillAmount = AI_REFILL_CREDITS): AiCreditState {
   if (!Number.isSafeInteger(state.balance) || state.balance < 0 ||
@@ -36,7 +36,7 @@ export function renewAiCredits(state: AiCreditState, now: number, refillAmount =
     throw new Error("Invalid credit state");
   }
   const elapsedDays = Math.max(0, brasiliaDayIndex(now) - brasiliaDayIndex(state.renewedAt));
-  const balance = state.balance + elapsedDays * refillAmount;
+  const balance = elapsedDays ? refillAmount : state.balance;
   if (!Number.isSafeInteger(balance)) throw new Error("Credit balance overflow");
   return { balance, renewedAt: elapsedDays ? now : state.renewedAt };
 }

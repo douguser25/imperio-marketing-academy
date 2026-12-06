@@ -13,8 +13,8 @@ describe("AI credit rules", () => {
   it("charges exactly one credit per message", () => {
     expect(spendAiMessageCredit({ balance: 7, renewedAt: 0 }).balance).toBe(6);
   });
-  it("preserves the remaining credits at the 20-hour renewal", () => {
-    expect(renewAiCredits({ balance: 7, renewedAt: 0 }, twentyHours, 3)).toEqual({ balance: 10, renewedAt: twentyHours });
+  it("resets to exactly 20 on a new Brasília day, without accumulating leftovers", () => {
+    expect(renewAiCredits({ balance: 7, renewedAt: 0 }, twentyHours, 20)).toEqual({ balance: 20, renewedAt: twentyHours });
   });
   it("does not renew before 20 hours", () => {
     expect(renewAiCredits({ balance: 7, renewedAt: 0 }, twentyHours - 1, 3).balance).toBe(7);
