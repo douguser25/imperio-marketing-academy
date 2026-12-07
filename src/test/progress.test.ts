@@ -4,8 +4,8 @@ import { mergeContent } from "@/lib/content-merge";
 import { isPassing, moduleProgress, nextLesson, overallProgress, scoreQuiz } from "@/lib/progress";
 
 describe("course content", () => {
-  it("has the 8 modules from the brief plus the AI module", () => {
-    expect(modules).toHaveLength(9);
+  it("has 12 modules", () => {
+    expect(modules).toHaveLength(12);
     expect(modules[8]!.id).toBe("inteligencia-artificial-no-marketing");
   });
 
@@ -65,14 +65,14 @@ describe("owner edits", () => {
       { kind: "module", slug: first.id, position: 1, data: { ...first, title: "Novo título" } },
     ]);
     expect(merged.modules[0]!.title).toBe("Novo título");
-    expect(merged.modules).toHaveLength(9);
+    expect(merged.modules).toHaveLength(12);
   });
 
   it("a deleted module disappears and numbering stays sequential", () => {
     const merged = mergeContent([
       { kind: "module", slug: modules[0]!.id, position: 1, data: { deleted: true } },
     ]);
-    expect(merged.modules).toHaveLength(8);
+    expect(merged.modules).toHaveLength(11);
     expect(merged.modules[0]!.number).toBe(1);
   });
 

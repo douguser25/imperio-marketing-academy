@@ -37,11 +37,11 @@ export function VideoPlayer({ lessonId, title, video, playbackUrl = "", poster =
     return <PlayerError message="O link ou arquivo desta videoaula está indisponível." />;
   }
   if (progress.isLoading) {
-    return <div className="grid h-full place-items-center text-sm text-muted-foreground">Carregando seu progresso...</div>;
+    return <div className="grid aspect-video w-full place-items-center rounded-lg border border-border bg-surface text-sm text-muted-foreground">Carregando seu progresso...</div>;
   }
 
-        return <>
-    <div className="relative h-full w-full">
+  return <>
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-surface">
       {playbackUrl ? (
         <UploadedPlayer title={title} src={playbackUrl} poster={poster} progress={progress} />
       ) : video?.provider === "YouTube" ? (
@@ -261,6 +261,6 @@ function VimeoPlayer({ title, video, progress }: { title: string; video: ParsedV
 
 function PlayerError({ message }: { message: string }) {
   return <div role="alert" className="grid h-full place-items-center p-6 text-center text-muted-foreground">
-    <div><AlertCircle className="mx-auto mb-3 h-8 w-8 text-primary" /><p>{message}</p></div>
+    <div><AlertCircle class="mx-auto mb-3 h-8 w-8 text-primary" /><p>{message}</p></div>
   </div>;
 }

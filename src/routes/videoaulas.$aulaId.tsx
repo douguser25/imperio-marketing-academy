@@ -33,7 +33,7 @@ function VideoLesson() {
   return <article className="mx-auto max-w-6xl px-5 py-10">
     <Button asChild variant="ghost" className="mb-6"><Link to="/videoaulas"><ArrowLeft /> Todas as videoaulas</Link></Button>
     <h1 className="break-words text-3xl font-semibold md:text-5xl">{lesson.title}</h1>
-    <div className="mt-8 aspect-video overflow-hidden rounded-lg border border-border bg-surface">
+    <div className="mt-8">
       <VideoPlayer
         lessonId={lesson.id}
         title={lesson.title}
